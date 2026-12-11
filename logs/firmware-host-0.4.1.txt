@@ -1,0 +1,2 @@
+firmware core host tests: 43033 checks, 0 failed
+built /tmp/nabta_sim_device (used by tests/firmwareInterop.test.ts)

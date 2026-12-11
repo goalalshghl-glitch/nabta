@@ -1,0 +1,66 @@
+
+ RUN  v2.1.9 /home/claude/nabta/src
+
+ ✓ tests/sync.test.ts > planCursor (pure) > vector 1: first record of the first sync is accepted
+ ✓ tests/sync.test.ts > planCursor (pure) > vector 3/4: rollover to a new boot at sequence 0 is contiguous
+ ✓ tests/sync.test.ts > planCursor (pure) > vector 5: a hole stops the ACK cursor but not the receive cursor
+ ✓ tests/sync.test.ts > planCursor (pure) > records overwritten on a full device log are reported, and ACK continues
+ ✓ tests/sync.test.ts > planCursor (pure) > a new boot not starting at 0 is a gap
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > pulls one week (672 records) in pages, persists, then ACKs the last record
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > repeat sync with nothing new transfers nothing and creates no duplicates
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > vector 2: the same page delivered twice is stored once
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > continues across a device reboot (new bootId starting at 0)
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > ACK failure loses nothing: data and cursor are saved, next sync continues
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > an unexpected hole is reported; ACK stops before it but later records still sync
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > records overwritten on a full device are reported and do not block ACK
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > refuses to sync when the device counters went backwards (would overwrite data)
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > an over-range sample is stored as invalid and does not stop the sync
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > rejects an unsupported protocol version before touching data
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > re-flashed device whose counters equal stored ones: refused, nothing overwritten, no ACK
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > the same reading delivered again is not a conflict
+ ✓ tests/sync.test.ts > syncDevice end to end (software device, no hardware) > full flash wipe: device returns with bootId 1 = stored highest, new readings refused atomically (BLE)
+ ✓ tests/firmwareInterop.test.ts > PWA ↔ real firmware core (no radio, no board) > one week over notifications: 672 records, CRC-checked, ACK stored on the device, clock set
+ ✓ tests/firmwareInterop.test.ts > PWA ↔ real firmware core (no radio, no board) > read-only fallback (no notifications) gets the same data
+ ✓ tests/firmwareInterop.test.ts > PWA ↔ real firmware core (no radio, no board) > full device log: overwritten records are reported, ACK reaches the newest record
+ ✓ tests/firmwareInterop.test.ts > PWA ↔ real firmware core (no radio, no board) > a hole in the device log stops the ACK before it
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > parses the exact CSV produced by the C++ firmware core
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > imports, marks invalid samples, and importing twice creates no duplicates
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > a later Bluetooth sync continues after the imported records
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > rejects files that are not a NABTA export or are inconsistent
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > refuses a file from a re-flashed device (counters lower than stored)
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > refuses a file whose reading differs from a stored one with the same identity
+ ✓ tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > full flash wipe via CSV: same bootId 1 and sequences, different values -> refused, sync state unchanged
+ ✓ tests/protocol.test.ts > protocol 1.1 codec vs firmware vectors > CRC-32 matches zlib
+ ✓ tests/protocol.test.ts > protocol 1.1 codec vs firmware vectors > decodes the firmware's data frames and re-encodes the same bytes
+ ✓ tests/protocol.test.ts > protocol 1.1 codec vs firmware vectors > end frames: count, CRC over the record bytes, status and oldest record
+ ✓ tests/protocol.test.ts > protocol 1.1 codec vs firmware vectors > info and live characteristics
+ ✓ tests/protocol.test.ts > protocol 1.1 codec vs firmware vectors > commands fit the 20-byte default payload and use the firmware layout
+ ✓ tests/protocol.test.ts > record validation and storage mapping > maps clock-unset and missing battery to null, source set locally
+ ✓ tests/protocol.test.ts > record validation and storage mapping > keeps an over-range value but marks it invalid
+ ✓ tests/protocol.test.ts > record validation and storage mapping > rejects out-of-range fields
+ ✓ tests/protocol.test.ts > record validation and storage mapping > orders across a 16-bit wrap when bootId changes
+ ✓ tests/soak.test.ts > soak simulation > seed 1: no duplicates, nothing lost that the device still had, ACK never ahead of storage 3813ms
+ ✓ tests/soak.test.ts > soak simulation > seed 7: no duplicates, nothing lost that the device still had, ACK never ahead of storage 3397ms
+ ✓ tests/soak.test.ts > soak simulation > seed 42: no duplicates, nothing lost that the device still had, ACK never ahead of storage 3102ms
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > syncs a week over 16-byte notifications and ACKs after saving
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > copies each notification (the browser may reuse the DataView buffer)
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > a lost notification is detected and the page is re-requested
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > a CRC mismatch is detected and retried
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > gives up after 3 attempts and saves nothing from a broken transfer
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > falls back to reads when notifications are unsupported (report 6 read-only mode)
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > uses writeValue when writeValueWithResponse is missing
+ ✓ tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > times out instead of hanging when the device never ends the transfer 1503ms
+ ✓ tests/migration.test.ts > IndexedDB migration v1 -> v2 > copies v1 readings into readingsV2 with bootId 0 and keeps plants
+ ✓ tests/migration.test.ts > IndexedDB migration v1 -> v2 > opening an existing v2 database twice changes nothing
+ ✓ tests/ackOrder.test.ts > ACK ordering > sends ACK only after each page's IndexedDB transaction completed
+ ✓ tests/ackOrder.test.ts > ACK ordering > sends no ACK when saving fails
+ ✓ tests/db.test.ts > NABTA IndexedDB > stores and reads plant calibration
+ ✓ tests/db.test.ts > NABTA IndexedDB > rejects calibration with less than 300mV range
+ ✓ tests/db.test.ts > NABTA IndexedDB > stores 672 records and avoids duplicates on repeated sync
+ ✓ tests/db.test.ts > NABTA IndexedDB > keeps different devices separate
+
+ Test Files  9 passed (9)
+      Tests  57 passed (57)
+   Start at  15:50:16
+   Duration  15.52s (transform 459ms, setup 215ms, collect 697ms, tests 12.52s, environment 4ms, prepare 583ms)
+

@@ -1,0 +1,449 @@
+
+ RUN  v2.1.9 /home/claude/nabta/src
+
+ ❯ tests/sync.test.ts (15 tests | 15 failed) 29ms
+   × planCursor (pure) > vector 1: first record of the first sync is accepted 8ms
+     → planCursor is not a function
+   × planCursor (pure) > vector 3/4: rollover to a new boot at sequence 0 is contiguous 1ms
+     → planCursor is not a function
+   × planCursor (pure) > vector 5: a hole stops the ACK cursor but not the receive cursor 1ms
+     → planCursor is not a function
+   × planCursor (pure) > records overwritten on a full device log are reported, and ACK continues 1ms
+     → planCursor is not a function
+   × planCursor (pure) > a new boot not starting at 0 is a gap 3ms
+     → planCursor is not a function
+   × syncDevice end to end (software device, no hardware) > pulls one week (672 records) in pages, persists, then ACKs the last record 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > repeat sync with nothing new transfers nothing and creates no duplicates 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > vector 2: the same page delivered twice is stored once 2ms
+     → encodeRecord is not a function
+   × syncDevice end to end (software device, no hardware) > continues across a device reboot (new bootId starting at 0) 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > ACK failure loses nothing: data and cursor are saved, next sync continues 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > an unexpected hole is reported; ACK stops before it but later records still sync 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > records overwritten on a full device are reported and do not block ACK 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > refuses to sync when the device counters went backwards (would overwrite data) 1ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > an over-range sample is stored as invalid and does not stop the sync 6ms
+     → syncDevice is not a function
+   × syncDevice end to end (software device, no hardware) > rejects an unsupported protocol version before touching data 1ms
+     → syncDevice is not a function
+ ❯ tests/ble.test.ts (8 tests | 8 failed) 14ms
+   × Web Bluetooth transport (simulated GATT, no radio) > syncs a week over 16-byte notifications and ACKs after saving 7ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > copies each notification (the browser may reuse the DataView buffer) 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > a lost notification is detected and the page is re-requested 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > a CRC mismatch is detected and retried 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > gives up after 3 attempts and saves nothing from a broken transfer 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > falls back to reads when notifications are unsupported (report 6 read-only mode) 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > uses writeValue when writeValueWithResponse is missing 1ms
+     → Cannot read properties of undefined (reading 'info')
+   × Web Bluetooth transport (simulated GATT, no radio) > times out instead of hanging when the device never ends the transfer 1ms
+     → Cannot read properties of undefined (reading 'info')
+ ❯ tests/deviceCsv.test.ts (4 tests | 4 failed) 14ms
+   × Wi-Fi page CSV import (file written by the firmware CSV code) > parses the exact CSV produced by the C++ firmware core 6ms
+     → Line 2: validateDeviceRecord is not a function
+   × Wi-Fi page CSV import (file written by the firmware CSV code) > imports, marks invalid samples, and importing twice creates no duplicates 1ms
+     → Line 2: validateDeviceRecord is not a function
+   × Wi-Fi page CSV import (file written by the firmware CSV code) > a later Bluetooth sync continues after the imported records 1ms
+     → Line 2: validateDeviceRecord is not a function
+   × Wi-Fi page CSV import (file written by the firmware CSV code) > rejects files that are not a NABTA export or are inconsistent 6ms
+     → expected [Function] to throw error including 'two devices' but got 'Line 2: validat…'
+ ❯ tests/ackOrder.test.ts (2 tests | 2 failed) 8ms
+   × ACK ordering > sends ACK only after each page's IndexedDB transaction completed 6ms
+     → syncDevice is not a function
+   × ACK ordering > sends no ACK when saving fails 1ms
+     → syncDevice is not a function
+ ✓ tests/db.test.ts (4 tests) 70ms
+ ✓ tests/protocol.test.ts (5 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ackOrder.test.ts > ACK ordering > sends ACK only after each page's IndexedDB transaction completed
+TypeError: syncDevice is not a function
+ ❯ tests/ackOrder.test.ts:42:11
+     40|     const dev = new SimDevice();
+     41|     for (let i = 0; i < 450; i++) dev.append(rec(1, i));
+     42|     await syncDevice(transport(dev), "ble", "p", { pageSize: 200 });
+       |           ^
+     43|     expect(events).toEqual(["save-committed", "ack", "save-committed",…
+     44|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  tests/ackOrder.test.ts > ACK ordering > sends no ACK when saving fails
+TypeError: syncDevice is not a function
+ ❯ tests/ackOrder.test.ts:51:18
+     49|     const dev = new SimDevice();
+     50|     for (let i = 0; i < 10; i++) dev.append(rec(1, i));
+     51|     await expect(syncDevice(transport(dev), "ble", "p")).rejects.toThr…
+       |                  ^
+     52|     expect(events).toEqual(["save-failed"]);
+     53|     expect(await countReadings("NBTA-0A1B2C3D")).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > syncs a week over 16-byte notifications and ACKs after saving
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:21:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > copies each notification (the browser may reuse the DataView buffer)
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:30:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > a lost notification is detected and the page is re-requested
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:36:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > a CRC mismatch is detected and retried
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:44:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > gives up after 3 attempts and saves nothing from a broken transfer
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:52:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > falls back to reads when notifications are unsupported (report 6 read-only mode)
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:60:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > uses writeValue when writeValueWithResponse is missing
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ tests/ble.test.ts:71:41
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  tests/ble.test.ts > Web Bluetooth transport (simulated GATT, no radio) > times out instead of hanging when the device never ends the transfer
+TypeError: Cannot read properties of undefined (reading 'info')
+ ❯ FakeBle.bluetooth tests/helpers/fakeDevice.ts:154:14
+    152|     });
+    153|     const chars: Record<string, BleCharacteristic> = {
+    154|       [UUIDS.info]: simple(() => self.dev.info()),
+       |              ^
+    155|       [UUIDS.control]: control,
+    156|       [UUIDS.data]: dataChar,
+ ❯ setup tests/ble.test.ts:14:39
+ ❯ tests/ble.test.ts:78:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > parses the exact CSV produced by the C++ firmware core
+Error: Line 2: validateDeviceRecord is not a function
+ ❯ Module.parseDeviceCsv src/deviceCsv.ts:42:13
+     40|       }));
+     41|     } catch (e) {
+     42|       throw new Error(`Line ${i + 1}: ${e instanceof Error ? e.message…
+       |             ^
+     43|     }
+     44|   }
+ ❯ tests/deviceCsv.test.ts:14:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > imports, marks invalid samples, and importing twice creates no duplicates
+Error: Line 2: validateDeviceRecord is not a function
+ ❯ parseDeviceCsv src/deviceCsv.ts:42:13
+     40|       }));
+     41|     } catch (e) {
+     42|       throw new Error(`Line ${i + 1}: ${e instanceof Error ? e.message…
+       |             ^
+     43|     }
+     44|   }
+ ❯ Module.importDeviceCsv src/deviceCsv.ts:50:18
+ ❯ tests/deviceCsv.test.ts:21:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > a later Bluetooth sync continues after the imported records
+Error: Line 2: validateDeviceRecord is not a function
+ ❯ parseDeviceCsv src/deviceCsv.ts:42:13
+     40|       }));
+     41|     } catch (e) {
+     42|       throw new Error(`Line ${i + 1}: ${e instanceof Error ? e.message…
+       |             ^
+     43|     }
+     44|   }
+ ❯ Module.importDeviceCsv src/deviceCsv.ts:50:18
+ ❯ tests/deviceCsv.test.ts:35:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  tests/deviceCsv.test.ts > Wi-Fi page CSV import (file written by the firmware CSV code) > rejects files that are not a NABTA export or are inconsistent
+AssertionError: expected [Function] to throw error including 'two devices' but got 'Line 2: validat…'
+
+Expected: "two devices"
+Received: "Line 2: __vite_ssr_import_1__.validateDeviceRecord is not a function"
+
+ ❯ tests/deviceCsv.test.ts:47:111
+     45|     expect(() => parseDeviceCsv("a,b,c\n1,2,3")).toThrow("header");
+     46|     const header = "device_id,boot_id,sequence,time_sec,sensor_pin_mv,…
+     47|     expect(() => parseDeviceCsv(`${header}\nNBTA-0A1B2C3D,1,0,0,100,0,…
+       |                                                                                                               ^
+     48|     expect(() => parseDeviceCsv(`${header}\nNBTA-0A1B2C3D,1,-1,0,100,0…
+     49|     expect(() => parseDeviceCsv(`${header}\nNBTA-0A1B2C3D,1,70000,0,10…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  tests/sync.test.ts > planCursor (pure) > vector 1: first record of the first sync is accepted
+TypeError: planCursor is not a function
+ ❯ tests/sync.test.ts:40:15
+     38|   const c = (bootId: number, sequence: number) => ({ bootId, sequence …
+     39|   it("vector 1: first record of the first sync is accepted", () => {
+     40|     const p = planCursor({ contiguous: null, received: null }, [c(1, 0…
+       |               ^
+     41|     expect(p.contiguous).toEqual(c(1, 0)); expect(p.gaps).toHaveLength…
+     42|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  tests/sync.test.ts > planCursor (pure) > vector 3/4: rollover to a new boot at sequence 0 is contiguous
+TypeError: planCursor is not a function
+ ❯ tests/sync.test.ts:44:15
+     42|   });
+     43|   it("vector 3/4: rollover to a new boot at sequence 0 is contiguous",…
+     44|     const p = planCursor({ contiguous: c(1, 65535), received: c(1, 655…
+       |               ^
+     45|     expect(p.contiguous).toEqual(c(2, 1));
+     46|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  tests/sync.test.ts > planCursor (pure) > vector 5: a hole stops the ACK cursor but not the receive cursor
+TypeError: planCursor is not a function
+ ❯ tests/sync.test.ts:48:15
+     46|   });
+     47|   it("vector 5: a hole stops the ACK cursor but not the receive cursor…
+     48|     const p = planCursor({ contiguous: c(1, 6), received: c(1, 6) }, […
+       |               ^
+     49|     expect(p.contiguous).toEqual(c(1, 7));
+     50|     expect(p.received).toEqual(c(1, 10));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  tests/sync.test.ts > planCursor (pure) > records overwritten on a full device log are reported, and ACK continues
+TypeError: planCursor is not a function
+ ❯ tests/sync.test.ts:54:15
+     52|   });
+     53|   it("records overwritten on a full device log are reported, and ACK c…
+     54|     const p = planCursor({ contiguous: c(1, 10), received: c(1, 10) },…
+       |               ^
+     55|     expect(p.contiguous).toEqual(c(1, 51));
+     56|     expect(p.gaps[0]!.overwrittenOnDevice).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  tests/sync.test.ts > planCursor (pure) > a new boot not starting at 0 is a gap
+TypeError: planCursor is not a function
+ ❯ tests/sync.test.ts:59:15
+     57|   });
+     58|   it("a new boot not starting at 0 is a gap", () => {
+     59|     const p = planCursor({ contiguous: c(1, 5), received: c(1, 5) }, […
+       |               ^
+     60|     expect(p.contiguous).toEqual(c(1, 5)); expect(p.gaps).toHaveLength…
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > pulls one week (672 records) in pages, persists, then ACKs the last record
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:68:21
+     66|     const dev = new SimDevice(); week(dev);
+     67|     const t = new SimTransport(dev);
+     68|     const r = await syncDevice(t, "ble", "lemon", { pageSize: 200, now…
+       |                     ^
+     69|     expect(r).toMatchObject({ deviceId: ID, received: 672, pages: 4, g…
+     70|     expect(await countReadings(ID)).toBe(672);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > repeat sync with nothing new transfers nothing and creates no duplicates
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:78:11
+     76|     const dev = new SimDevice(); week(dev, 1, 50);
+     77|     const t = new SimTransport(dev);
+     78|     await syncDevice(t, "ble", "lemon");
+       |           ^
+     79|     const again = await syncDevice(t, "ble", "lemon");
+     80|     expect(again.received).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > vector 2: the same page delivered twice is stored once
+TypeError: encodeRecord is not a function
+ ❯ SimDevice.syncFrames tests/helpers/fakeDevice.ts:46:20
+     44|     const all = new Uint8Array((stop - start) * RECORD_SIZE);
+     45|     for (let i = start; i < stop; i++) {
+     46|       const body = encodeRecord(this.log[i]!);
+       |                    ^
+     47|       all.set(body, (i - start) * RECORD_SIZE);
+     48|       frames.push(new Uint8Array([...u16(i - start), ...body]));
+ ❯ SimTransport.getPage tests/sync.test.ts:15:29
+ ❯ tests/sync.test.ts:87:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > continues across a device reboot (new bootId starting at 0)
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:97:11
+     95|     const dev = new SimDevice(); week(dev, 1, 30);
+     96|     const t = new SimTransport(dev);
+     97|     await syncDevice(t, "ble", "lemon");
+       |           ^
+     98|     for (let i = 0; i < 10; i++) dev.append(rec(2, i));
+     99|     const r = await syncDevice(t, "ble", "lemon");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > ACK failure loses nothing: data and cursor are saved, next sync continues
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:111:22
+    109|     const t = new SimTransport(dev);
+    110|     t.failAck = true;
+    111|     const r1 = await syncDevice(t, "ble", "lemon");
+       |                      ^
+    112|     expect(r1.ackError).toBe("link lost");
+    113|     expect(await countReadings(ID)).toBe(40);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > an unexpected hole is reported; ACK stops before it but later records still sync
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:125:21
+    123|     for (const s of [0, 1, 2, 3, 4, 6, 7]) dev.append(rec(1, s));
+    124|     const t = new SimTransport(dev);
+    125|     const r = await syncDevice(t, "ble", "lemon");
+       |                     ^
+    126|     expect(r.gaps).toHaveLength(1);
+    127|     expect(dev.ack).toEqual({ bootId: 1, sequence: 4 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > records overwritten on a full device are reported and do not block ACK
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:138:11
+    136|     const dev = new SimDevice(0x0a1b2c3d, 100); week(dev, 1, 50);
+    137|     const t = new SimTransport(dev);
+    138|     await syncDevice(t, "ble", "lemon");
+       |           ^
+    139|     for (let i = 50; i < 400; i++) dev.append(rec(1, i)); // phone awa…
+    140|     const r = await syncDevice(t, "ble", "lemon");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > refuses to sync when the device counters went backwards (would overwrite data)
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:149:11
+    147|     const dev = new SimDevice(); week(dev, 5, 10);
+    148|     const t = new SimTransport(dev);
+    149|     await syncDevice(t, "ble", "lemon");
+       |           ^
+    150|     const reflashed = new SimDevice(); week(reflashed, 1, 10);
+    151|     await expect(syncDevice(new SimTransport(reflashed), "ble", "lemon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > an over-range sample is stored as invalid and does not stop the sync
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:160:21
+    158|     dev.append(rec(1, 0)); dev.append(rec(1, 1, { sensorMv: 2400, flag…
+    159|     await saveCalibration({ plantId: "lemon", vDryMv: 1800, vWetMv: 12…
+    160|     const r = await syncDevice(new SimTransport(dev), "ble", "lemon");
+       |                     ^
+    161|     expect(r.received).toBe(3);
+    162|     const rows = await getReadings(ID);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯
+
+ FAIL  tests/sync.test.ts > syncDevice end to end (software device, no hardware) > rejects an unsupported protocol version before touching data
+TypeError: syncDevice is not a function
+ ❯ tests/sync.test.ts:171:18
+    169|     const t = new SimTransport(dev);
+    170|     t.getInfo = async () => ({ ...decodeInfo(dev.info()), protocolMajo…
+    171|     await expect(syncDevice(t, "ble", "lemon")).rejects.toThrow("Unsup…
+       |                  ^
+    172|     expect(await countReadings(ID)).toBe(0);
+    173|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯
+
+ Test Files  4 failed | 2 passed (6)
+      Tests  29 failed | 9 passed (38)
+   Start at  13:18:36
+   Duration  1.95s (transform 330ms, setup 119ms, collect 449ms, tests 140ms, environment 1ms, prepare 351ms)
+

@@ -1,0 +1,50 @@
+src/deviceCsv.ts(1,10): error TS2305: Module '"./sync"' has no exported member 'ingestPage'.
+src/deviceCsv.ts(1,27): error TS2305: Module '"./sync"' has no exported member 'IngestResult'.
+src/deviceCsv.ts(2,10): error TS2724: '"./protocol"' has no exported member named 'validateDeviceRecord'. Did you mean 'validateDeviceReading'?
+src/deviceCsv.ts(2,37): error TS2305: Module '"./protocol"' has no exported member 'DeviceRecord'.
+tests/ackOrder.test.ts(11,71): error TS2339: Property 'saveReadingsWithSyncState' does not exist on type 'typeof import("/home/claude/nabta/src/src/db")'.
+tests/ackOrder.test.ts(13,18): error TS2339: Property 'saveReadingsWithSyncState' does not exist on type 'typeof import("/home/claude/nabta/src/src/db")'.
+tests/ackOrder.test.ts(19,9): error TS2339: Property 'syncDevice' does not exist on type 'typeof import("/home/claude/nabta/src/src/sync")'.
+tests/ackOrder.test.ts(20,9): error TS2339: Property 'decodeEndFrame' does not exist on type 'typeof import("/home/claude/nabta/src/src/protocol")'.
+tests/ackOrder.test.ts(20,25): error TS2339: Property 'decodeFrame' does not exist on type 'typeof import("/home/claude/nabta/src/src/protocol")'.
+tests/ackOrder.test.ts(20,38): error TS2339: Property 'decodeInfo' does not exist on type 'typeof import("/home/claude/nabta/src/src/protocol")'.
+tests/ble.test.ts(2,29): error TS2305: Module '"../src/bleTransport"' has no exported member 'TransferError'.
+tests/ble.test.ts(3,10): error TS2305: Module '"../src/sync"' has no exported member 'syncDevice'.
+tests/ble.test.ts(5,10): error TS2305: Module '"../src/protocol"' has no exported member 'CMD'.
+tests/ble.test.ts(14,35): error TS2554: Expected 0 arguments, but got 2.
+tests/ble.test.ts(31,26): error TS2339: Property 'getPage' does not exist on type 'NabtaBleTransport'.
+tests/ble.test.ts(32,29): error TS7006: Parameter 'r' implicitly has an 'any' type.
+tests/ble.test.ts(38,26): error TS2339: Property 'getPage' does not exist on type 'NabtaBleTransport'.
+tests/ble.test.ts(46,26): error TS2339: Property 'getPage' does not exist on type 'NabtaBleTransport'.
+tests/ble.test.ts(54,20): error TS2339: Property 'getPage' does not exist on type 'NabtaBleTransport'.
+tests/ble.test.ts(63,14): error TS2339: Property 'readMode' does not exist on type 'NabtaBleTransport'.
+tests/ble.test.ts(71,37): error TS2554: Expected 0 arguments, but got 2.
+tests/ble.test.ts(80,20): error TS2339: Property 'getPage' does not exist on type 'NabtaBleTransport'.
+tests/deviceCsv.test.ts(5,10): error TS2305: Module '"../src/sync"' has no exported member 'syncDevice'.
+tests/deviceCsv.test.ts(37,37): error TS2554: Expected 0 arguments, but got 2.
+tests/helpers/fakeDevice.ts(5,3): error TS2305: Module '"../../src/protocol"' has no exported member 'CMD'.
+tests/helpers/fakeDevice.ts(5,8): error TS2305: Module '"../../src/protocol"' has no exported member 'END_STATUS'.
+tests/helpers/fakeDevice.ts(5,20): error TS2305: Module '"../../src/protocol"' has no exported member 'FRAME_SIZE'.
+tests/helpers/fakeDevice.ts(5,32): error TS2305: Module '"../../src/protocol"' has no exported member 'RECORD_SIZE'.
+tests/helpers/fakeDevice.ts(5,66): error TS2305: Module '"../../src/protocol"' has no exported member 'crc32'.
+tests/helpers/fakeDevice.ts(5,73): error TS2305: Module '"../../src/protocol"' has no exported member 'encodeRecord'.
+tests/helpers/fakeDevice.ts(6,8): error TS2305: Module '"../../src/protocol"' has no exported member 'Cursor'.
+tests/helpers/fakeDevice.ts(6,21): error TS2305: Module '"../../src/protocol"' has no exported member 'DeviceRecord'.
+tests/helpers/fakeDevice.ts(8,15): error TS2459: Module '"../../src/bleTransport"' declares 'BleCharacteristic' locally, but it is not exported.
+tests/helpers/fakeDevice.ts(8,34): error TS2459: Module '"../../src/bleTransport"' declares 'BluetoothLike' locally, but it is not exported.
+tests/helpers/fakeDevice.ts(9,10): error TS2459: Module '"../../src/bleTransport"' declares 'UUIDS' locally, but it is not exported.
+tests/helpers/fakeDevice.ts(106,24): error TS7006: Parameter '_t' implicitly has an 'any' type.
+tests/helpers/fakeDevice.ts(106,28): error TS7006: Parameter 'l' implicitly has an 'any' type.
+tests/helpers/fakeDevice.ts(107,27): error TS7006: Parameter '_t' implicitly has an 'any' type.
+tests/helpers/fakeDevice.ts(107,31): error TS7006: Parameter 'l' implicitly has an 'any' type.
+tests/helpers/fakeDevice.ts(141,24): error TS7006: Parameter 'buf' implicitly has an 'any' type.
+tests/helpers/fakeDevice.ts(146,76): error TS7006: Parameter 'buf' implicitly has an 'any' type.
+tests/sync.test.ts(3,10): error TS2305: Module '"../src/sync"' has no exported member 'DeviceResetError'.
+tests/sync.test.ts(3,28): error TS2305: Module '"../src/sync"' has no exported member 'planCursor'.
+tests/sync.test.ts(3,40): error TS2305: Module '"../src/sync"' has no exported member 'syncDevice'.
+tests/sync.test.ts(4,10): error TS2305: Module '"../src/protocol"' has no exported member 'decodeEndFrame'.
+tests/sync.test.ts(4,26): error TS2305: Module '"../src/protocol"' has no exported member 'decodeFrame'.
+tests/sync.test.ts(4,39): error TS2305: Module '"../src/protocol"' has no exported member 'decodeInfo'.
+tests/sync.test.ts(4,56): error TS2305: Module '"../src/protocol"' has no exported member 'Cursor'.
+tests/sync.test.ts(8,7): error TS2420: Class 'SimTransport' incorrectly implements interface 'NabtaTransport'.
+  Property 'getReadings' is missing in type 'SimTransport' but required in type 'NabtaTransport'.

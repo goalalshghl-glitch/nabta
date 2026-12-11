@@ -1,0 +1,16 @@
+{
+  "generatedBy": "firmware/test_host/test_core.cpp",
+  "deviceId": "NBTA-0A1B2C3D",
+  "records": [
+    {"bootId": 7, "sequence": 0, "timeSec": 1800000000, "sensorMv": 1432, "batteryMv": 3890, "raw": 1774, "flags": 0},
+    {"bootId": 7, "sequence": 1, "timeSec": 1800000900, "sensorMv": 2250, "batteryMv": 3900, "raw": 4095, "flags": 1},
+    {"bootId": 7, "sequence": 2, "timeSec": 0, "sensorMv": 1100, "batteryMv": 3560, "raw": 1360, "flags": 6},
+    {"bootId": 8, "sequence": 0, "timeSec": 1800002700, "sensorMv": 1300, "batteryMv": 0, "raw": 1610, "flags": 0},
+    {"bootId": 8, "sequence": 1, "timeSec": 1800003600, "sensorMv": 1299, "batteryMv": 3800, "raw": 1609, "flags": 0}
+  ],
+  "page1": ["00000700000000d2496b9805320fee06", "01000700010084d5496bca083c0fff1f", "020007000200000000004c04e80d5065", "ffff03007f1fe8da0107000000"],
+  "page2": ["0000080000008cdc496b140500004a06", "01000800010010e0496b1305d80e4906", "ffff0200b9d1d1230007000000"],
+  "info": "0101000401013d2c1b0a080084030000",
+  "live": "0800010010e0496b1305d80e490674e0496b",
+  "csv": "device_id,boot_id,sequence,time_sec,sensor_pin_mv,battery_mv,raw_adc,flags\r\nNBTA-0A1B2C3D,7,0,1800000000,1432,3890,1774,0\r\nNBTA-0A1B2C3D,7,1,1800000900,2250,3900,4095,1\r\nNBTA-0A1B2C3D,7,2,0,1100,3560,1360,6\r\nNBTA-0A1B2C3D,8,0,1800002700,1300,0,1610,0\r\nNBTA-0A1B2C3D,8,1,1800003600,1299,3800,1609,0\r\n"
+}

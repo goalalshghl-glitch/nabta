@@ -1,0 +1,43 @@
+Wokwi runs, 2026-12-11 (wokwi.com, not signed in, no saved project link)
+Sources: firmware/src (comments stripped to fit the upload), NimBLE-Arduino from the Arduino registry.
+Version constant in the uploaded header: FW 0.4.0 (code otherwise identical to 0.4.1; only FW_PATCH differs).
+
+== Run 1: board-esp32-c3-devkitm-1 ==
+Build failed!
+sketch.ino:391:26: error: function 'void sleepNow(bool)' declared '[[noreturn]]' but its first declaration was not
+  (Arduino .ino prototype generator; fixed by removing [[noreturn]] in main.cpp)
+
+== Run 2: board-esp32-c3-devkitm-1, after the fix ==
+Build: succeeded (simulation started)
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+E (51) esp_littlefs: partition "spiffs" could not be found
+E (52) esp_littlefs: Failed to initialize LittleFS
+NABTA NBTA-C4000110 fw 0.4.0 wake=0 press=0 boot=0 nextSeq=0 bat=2582mV storage=0 log=0
+battery below 3.4 V: sleeping until the button is pressed
+rst:0x8 (TG1WDT_SYS_RST)
+... later boots read bat=5454mV (pin floating), skipped sampling (no log), entered deep sleep,
+and each time reset with rst:0x8 (TG1WDT_SYS_RST) about 90 ms after boot, wake cause 0.
+
+== Run 3: board-xiao-esp32-c3 ==
+Build: succeeded (simulation started)
+E (50) esp_littlefs: partition "spiffs" could not be found
+NABTA NBTA-C4000110 fw 0.4.0 wake=0 press=0 boot=0 nextSeq=0 bat=2422mV storage=0 log=0
+battery below 3.4 V: sleeping until the button is pressed
+rst:0x1 (POWERON) ... E (63) cpu_start: Memprot feature locked after the system reset! ... rst:0xc (RTC_SW_CPU_RST)
+... bat=2834mV ... rst:0x8 (TG1WDT_SYS_RST)
+
+== What this shows ==
+- The firmware compiles with the ESP32 Arduino core and NimBLE-Arduino 2.x for an ESP32-C3,
+  including with Wokwi's XIAO ESP32-C3 board part.
+- setup() runs: device id, battery reading, battery policy branch.
+
+== What this does NOT show ==
+- PlatformIO build for seeed_xiao_esp32c3 (still required, still pending).
+- LittleFS: not mounted (simulator partition table has no "spiffs"), so logging, record IDs,
+  the log and the Wi-Fi CSV were never exercised.
+- BLE and Wi-Fi windows: never reached (no button press, low-battery or no-log paths).
+- Deep sleep: every entry ended in a reset (TG1WDT / POWERON / RTC_SW_CPU_RST) with wake cause 0;
+  RTC memory and timer/GPIO wake were not simulated. A forum report says the Wokwi simulator
+  could not wake an ESP32-C3 from deep sleep, which fits, but the cause is not proven here.
+  Deep-sleep current, wake and RTC retention are bench tests A1, A6, A9 on the real XIAO.
+- ADC values: the battery and sensor pins were unconnected (floating), so all mV figures are meaningless.
