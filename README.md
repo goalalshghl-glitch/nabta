@@ -1,4 +1,13 @@
-# NABTA (نبتة) 0.5.0 — PWA + firmware
+# NABTA (نبتة) 0.6.0 — PWA + firmware
+
+## What is new in 0.6.0 (accounts)
+- Sign-in with e-mail and password (Firebase Authentication, no SMS). The same account on any phone or computer shows the same plants, calibrations, device links and readings.
+- Data stays in IndexedDB on each device, so the app works offline; changes are pushed when the connection returns (`src/cloud/`).
+- Storage: Firestore project `nabta-8bbbe` (Spark, free), location me-central2 (Dammam). Each person can only read and write `users/{their uid}/...` (`firestore.rules`).
+- Readings are stored in chunks of 500 per device and boot, merged (never overwritten) when two phones sync the same device; device sync cursors are merged too, so a second phone does not re-read what the first one confirmed.
+- Demo data is never uploaded. Using the app without an account stays possible (data on that device only); signing in later uploads it.
+- Signing out removes the account's data from that device; it stays in the account.
+
 
 0.5.0 = the new user interface, built on the approved 0.4.1 base.
 Protocol 1.1, firmware (FW 0.4.1) and wiring are unchanged.
@@ -33,7 +42,7 @@ Not an approval of the firmware on real hardware.
 Node.js 20+:
 ```
 npm install
-npm test                         # 62 tests (10 files)
+npm test                         # 67 tests (11 files)
 node tests/e2e/smoke.mjs         # browser smoke test (needs Playwright + `npx vite preview`)
 sh firmware/test_host/run.sh     # firmware core host tests, 43 033 checks
 npm run build                    # tsc strict + Vite build into dist/
@@ -43,7 +52,7 @@ npm run dev                      # local preview
 ## Test status (details: docs/TEST-RESULTS-0.4.1.md, logs/)
 | Where | Status |
 |---|---|
-| Computer | 62/62 PWA tests; browser smoke test of the main flows on 390 px and 1280 px, no errors; 43 033/43 033 core checks, tsc clean, build OK |
+| Computer | 67/67 PWA tests (account sync tested against an in-memory stand-in for Firestore); browser smoke test of the main flows on 390 px and 1280 px, no errors; 43 033/43 033 core checks, tsc clean, build OK |
 | Wokwi simulator | compiles (ESP32-C3 DevKitM-1 and Wokwi's XIAO ESP32-C3 part); setup() runs. LittleFS, BLE, Wi-Fi and deep-sleep wake were not exercised |
 | Real board / phone | nothing run yet |
 

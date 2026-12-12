@@ -205,3 +205,12 @@ th { color: var(--muted); font-weight: 600; }
   .chart-head .seg button { flex: 1; padding: 6px 4px; }
   .gauge { justify-content: center; }
 }
+
+/* ----------------------------------------------------------- account */
+.is-login .nav { display: none; }
+.is-login main { padding-bottom: 48px; }
+@media (min-width: 900px) { .is-login #app { grid-template-columns: 1fr; } }
+.auth { max-width: 460px; margin: 4vh auto 0; width: 100%; }
+.auth h1 { color: var(--leaf-deep); }
+.auth .form { grid-template-columns: 1fr; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--leaf); text-decoration: underline; cursor: pointer; }

@@ -16,8 +16,12 @@ import {
   moistureOf, plantStatus, seriesOf, stats, type Metric, type RangeKey
 } from "./model";
 import { lineChart } from "./chart";
+import {
+  account, authErrorText, continueAsGuest, onAccount, requestSync, resetPassword, signIn, signOutAndClear,
+  signUp, startAccount, syncNowFromUi
+} from "../cloud/account";
 
-export const APP_VERSION = "0.5.0";
+export const APP_VERSION = "0.6.0";
 
 // ------------------------------------------------------------------ state
 const ui = {
@@ -27,7 +31,8 @@ const ui = {
   confirmDelete: "",
   ble: null as null | { t: NabtaBleTransport; info: DeviceInfo; live: { newest: DeviceRecord | null; deviceTimeSec: number } },
   progress: "",
-  calDraft: {} as Record<string, { dry?: number; wet?: number }>
+  calDraft: {} as Record<string, { dry?: number; wet?: number }>,
+  confirmSignOut: false
 };
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
@@ -321,21 +326,63 @@ async function deviceView(): Promise<string> {
     </section>`;
 }
 
+function loginView(): string {
+  return `<section class="onboard auth">
+      <h1>نبتة</h1>
+      <p>سجّل دخولك ببريدك لتجد نباتاتك وقراءاتها على أي جوال أو كمبيوتر.</p>
+      <form id="auth-form" class="form" novalidate>
+        <label class="wide">البريد الإلكتروني<input name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required></label>
+        <label class="wide">كلمة المرور<input name="password" type="password" autocomplete="current-password" minlength="6" dir="ltr" required></label>
+        <div class="actions wide">
+          <button class="btn primary" name="mode" value="in" ${ui.busy ? "disabled" : ""}>دخول</button>
+          <button class="btn" name="mode" value="up" ${ui.busy ? "disabled" : ""}>إنشاء حساب</button>
+        </div>
+        <p class="wide"><button type="button" class="link-btn" data-action="reset">نسيت كلمة المرور؟</button></p>
+      </form>
+      <p class="hint"><button type="button" class="link-btn" data-action="guest">استخدم التطبيق بدون حساب</button> — البيانات تبقى على هذا الجهاز فقط.</p>
+    </section>`;
+}
+
+function syncLabel(): string {
+  switch (account.status) {
+    case "syncing": return "جارٍ المزامنة…";
+    case "ok": return account.lastSyncAt ? `متزامن · ${fmtAge(account.lastSyncAt)}` : "متزامن";
+    case "offline": return "دون اتصال · التغييرات تُرفع عند عودة الإنترنت";
+    case "error": return "تعذّرت المزامنة · سيُعاد تلقائيًا";
+    default: return "";
+  }
+}
+
+function accountPanel(): string {
+  if (!account.enabled) return "";
+  if (!account.user) return `<section class="panel"><h2>الحساب</h2>
+      <p>أنت تستخدم التطبيق بدون حساب: البيانات على هذا الجهاز فقط. سجّل دخولك لحفظها في حسابك والوصول لها من أي جهاز.</p>
+      <p><a class="btn primary" href="#/login">تسجيل الدخول</a></p></section>`;
+  return `<section class="panel"><h2>الحساب</h2>
+      <p>مسجّل باسم <strong dir="ltr">${esc(account.user.email ?? "")}</strong>. بياناتك محفوظة في حسابك، وتظهر على أي جهاز تسجّل منه.</p>
+      <p class="hint" id="sync-line">${esc(syncLabel())}</p>
+      <div class="actions">
+        <button class="btn" data-action="sync-now" ${account.status === "syncing" ? "disabled" : ""}>زامن الآن</button>
+        <button class="btn danger" data-action="sign-out">${ui.confirmSignOut ? "اضغط مرة ثانية: تُحذف البيانات من هذا الجهاز وتبقى في حسابك" : "تسجيل الخروج"}</button>
+      </div></section>`;
+}
+
 async function settingsView(): Promise<string> {
   const plants = await listPlants();
   const persisted = navigator.storage?.persisted ? await navigator.storage.persisted() : null;
   const est = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
   const demoLinks = (await listSettings("device:")).filter(l => String(l.value).startsWith("DEMO-"));
   return `<section class="page-head"><h1>الإعدادات</h1></section>
+    ${accountPanel()}
     <section class="panel">
       <h2>البيانات على هذا الجهاز</h2>
-      <p>كل البيانات في متصفح هذا الجوال أو الكمبيوتر فقط. لا حساب ولا خادم ولا مزامنة سحابية. التطبيق يعمل دون إنترنت بعد أول فتح.</p>
+      <p>${account.user ? "نسخة من بيانات حسابك محفوظة في هذا المتصفح، فالتطبيق يعمل دون إنترنت ويرفع التغييرات عند عودة الاتصال." : "البيانات في متصفح هذا الجوال أو الكمبيوتر فقط. التطبيق يعمل دون إنترنت بعد أول فتح."}</p>
       <p>${persisted === null ? "" : persisted ? "المتصفح لن يحذف البيانات تلقائيًا." : "المتصفح قد يحذف البيانات عند امتلاء التخزين."}${est?.usage !== undefined ? ` المستخدم: ${fmtNumber((est.usage ?? 0) / 1024, 0)} كيلوبايت.` : ""}</p>
       ${persisted === false ? `<button class="btn" data-action="persist">اطلب حفظ البيانات دائمًا</button>` : ""}
     </section>
     <section class="panel">
       <h2>بيانات تجريبية</h2>
-      <p>تملأ نبتة بلا جهاز بأسبوع من قراءات مصطنعة موسومة «تجريبي»، لمعاينة الرسوم فقط.</p>
+      <p>تملأ نبتة بلا جهاز بأسبوع من قراءات مصطنعة موسومة «تجريبي»، لمعاينة الرسوم فقط. لا تُرفع للحساب.</p>
       <form id="demo-form" class="form inline">
         <label>النبتة<select name="plant">${plants.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
         <button class="btn" ${plants.length ? "" : "disabled"}>أضف أسبوعًا تجريبيًا</button>
@@ -356,8 +403,13 @@ function route(): Route {
 let renderSeq = 0;
 export async function render(): Promise<void> {
   const seq = ++renderSeq;
-  const r = route();
-  const html = r.name === "plants" ? await plantsView()
+  let r = route();
+  if (!account.ready) { view().innerHTML = `<p class="empty">جارٍ الفتح…</p>`; return; }
+  const needLogin = account.enabled && !account.user && !account.guest;
+  if (needLogin || r.name === "login") r = account.user ? { name: "home" } : { name: "login" };
+  document.body.classList.toggle("is-login", r.name === "login");
+  const html = r.name === "login" ? loginView()
+    : r.name === "plants" ? await plantsView()
     : r.name === "device" ? await deviceView()
     : r.name === "settings" ? await settingsView()
     : r.name === "plant" ? await plantView(r.id!)
@@ -379,6 +431,18 @@ async function onSubmit(e: SubmitEvent) {
   const fd = new FormData(form);
   const str = (k: string) => String(fd.get(k) ?? "").trim();
   try {
+    if (form.id === "auth-form") {
+      const mode = (e.submitter as HTMLButtonElement | null)?.value ?? "in";
+      const email = str("email"), password = String(fd.get("password") ?? "");
+      if (!email || !password) { notify("اكتب البريد وكلمة المرور.", "error"); return; }
+      ui.busy = true;
+      try {
+        if (mode === "up") await signUp(email, password); else await signIn(email, password);
+        notify(mode === "up" ? "أُنشئ حسابك. بياناتك تُحفظ فيه الآن." : "أهلًا بك.");
+        location.hash = "#/";
+      } catch (err) { notify(await authErrorText(err), "error"); }
+      return;
+    }
     if (form.id === "plant-form") {
       const now = Date.now();
       const p: Plant = { id: crypto.randomUUID(), name: str("name"), createdAt: now, updatedAt: now };
@@ -420,7 +484,8 @@ async function onSubmit(e: SubmitEvent) {
     notify(err instanceof Error && /300mV/.test(err.message) ? "لم تُحفظ: القراءة الجافة يجب أن تزيد عن الرطبة بـ 300 mV على الأقل." : errorText(err), "error");
   } finally {
     ui.busy = false;
-    if (!["plant-form", "edit-form", "cal-form"].includes(form.id)) await render();
+    if (form.id !== "auth-form") requestSync();
+    if (!["plant-form", "edit-form", "cal-form", "auth-form"].includes(form.id)) await render();
   }
 }
 
@@ -433,6 +498,7 @@ async function runSync(plantId: string) {
       onPage: p => { ui.progress = `جارٍ المزامنة… ${fmtNumber(p.received)} قراءة`; const el = $(".progress"); if (el) el.textContent = ui.progress; }
     });
     await linkDevice(plantId, r.deviceId);
+    requestSync(100);
     const lost = r.gaps.filter(g => g.overwrittenOnDevice).length;
     notify(`تمت المزامنة: ${fmtNumber(r.received)} قراءة جديدة.${lost ? " بعض القراءات القديمة حُذفت من الجهاز لامتلاء سجله." : ""}${r.ackError ? " لم يصل التأكيد للجهاز، وسيُعاد في المزامنة القادمة." : ""}`);
     c.live = await c.t.getLive().catch(() => c.live);
@@ -514,11 +580,30 @@ async function onClick(e: MouseEvent) {
       if (ui.confirmDelete !== id) { ui.confirmDelete = id; await render(); return; }
       ui.confirmDelete = "";
       await deletePlant(id);
+      requestSync();
       notify("حُذفت النبتة. قراءات جهازها ما زالت محفوظة.");
       location.hash = "#/plants";
       break;
     }
     case "persist": await navigator.storage.persist(); await render(); break;
+    case "guest": await continueAsGuest(); location.hash = "#/"; await render(); break;
+    case "reset": {
+      const email = ($<HTMLInputElement>("#auth-form input[name=email]")?.value ?? "").trim();
+      if (!email) { notify("اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور؟».", "error"); break; }
+      try { await resetPassword(email); notify("أرسلنا رابط تغيير كلمة المرور إلى بريدك."); }
+      catch (err) { notify(await authErrorText(err), "error"); }
+      break;
+    }
+    case "sync-now": await syncNowFromUi(); break;
+    case "sign-out": {
+      if (!ui.confirmSignOut) { ui.confirmSignOut = true; await render(); break; }
+      ui.confirmSignOut = false;
+      await signOutAndClear();
+      notify("خرجت من حسابك. بياناتك محفوظة فيه.");
+      location.hash = "#/login";
+      await render();
+      break;
+    }
     case "clear-demo": {
       for (const l of await listSettings("device:")) {
         const id = String(l.value);
@@ -546,6 +631,7 @@ export function start(root: HTMLElement): void {
   root.innerHTML = `<header class="appbar">
       <a class="brand" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11m0 0c0-4 3-7 8-7 0 5-3 8-8 7Zm0 0C12 7 9 4 4 4c0 5 3 8 8 7Z"/></svg>نبتة</a>
       <span id="offline" class="offline" hidden>دون اتصال · البيانات محفوظة هنا</span>
+      <span id="sync-pill" class="offline" hidden></span>
     </header>
     <nav class="nav" aria-label="الأقسام">
       <a href="#/" data-nav="home">الرئيسية</a>
@@ -564,5 +650,18 @@ export function start(root: HTMLElement): void {
   root.addEventListener("click", e => { void onClick(e); });
   root.addEventListener("input", onInput);
   window.addEventListener("hashchange", () => { ui.confirmDelete = ""; void render().then(() => view().focus({ preventScroll: true })); });
+  const pill = $("#sync-pill")!;
+  const showPill = () => {
+    const t = account.user && (account.status === "syncing" || account.status === "error") ? syncLabel() : "";
+    pill.textContent = t; pill.hidden = !t;
+    const line = $("#sync-line"); if (line) line.textContent = syncLabel();
+  };
+  onAccount(why => {
+    showPill();
+    if (why === "auth") void render();
+    // New data from another phone: refresh, unless the person is typing in a form.
+    if (why === "data" && !document.activeElement?.closest("form")) void render();
+  });
   render().catch(err => { view().innerHTML = `<p class="empty">تعذّر فتح التطبيق: ${esc(err?.message ?? err)}</p>`; });
+  void startAccount().then(() => render());
 }

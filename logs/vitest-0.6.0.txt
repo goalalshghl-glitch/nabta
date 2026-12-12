@@ -1,0 +1,24 @@
+
+ RUN  v2.1.9 /home/claude/nabta/src
+
+ ✓ tests/sync.test.ts (18 tests) 83ms
+ ✓ tests/cloud.test.ts (5 tests) 27ms
+ ✓ tests/firmwareInterop.test.ts (4 tests) 130ms
+ ✓ tests/deviceCsv.test.ts (7 tests) 22ms
+ ✓ tests/protocol.test.ts (9 tests) 7ms
+ ✓ tests/soak.test.ts (3 tests) 6719ms
+   ✓ soak simulation > seed 1: no duplicates, nothing lost that the device still had, ACK never ahead of storage 2319ms
+   ✓ soak simulation > seed 7: no duplicates, nothing lost that the device still had, ACK never ahead of storage 2355ms
+   ✓ soak simulation > seed 42: no duplicates, nothing lost that the device still had, ACK never ahead of storage 2045ms
+ ✓ tests/ble.test.ts (8 tests) 1612ms
+   ✓ Web Bluetooth transport (simulated GATT, no radio) > times out instead of hanging when the device never ends the transfer 1504ms
+ ✓ tests/migration.test.ts (2 tests) 9ms
+ ✓ tests/ui.test.ts (5 tests) 20ms
+ ✓ tests/ackOrder.test.ts (2 tests) 34ms
+ ✓ tests/db.test.ts (4 tests) 58ms
+
+ Test Files  11 passed (11)
+      Tests  67 passed (67)
+   Start at  06:06:27
+   Duration  11.01s (transform 372ms, setup 157ms, collect 549ms, tests 8.72s, environment 2ms, prepare 439ms)
+

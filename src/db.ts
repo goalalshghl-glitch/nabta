@@ -321,6 +321,10 @@ export async function deletePlant(plantId: string): Promise<void> {
     tx.objectStore("plants").delete(plantId);
     tx.objectStore("calibrations").delete(plantId);
     tx.objectStore("settings").delete(`device:${plantId}`);
+    const now = Date.now();
+    for (const col of ["plants", "calibrations", "links"]) {
+      tx.objectStore("settings").put({ key: `tomb:${col}:${plantId}`, value: now, updatedAt: now });
+    }
     await transactionDone(tx);
   } finally {
     db.close();
@@ -365,8 +369,9 @@ export async function deleteSetting(key: string): Promise<void> {
 /** Links a device to one plant; any other plant linked to the same device is unlinked. */
 export async function linkDevice(plantId: string, deviceId: string): Promise<void> {
   const links = await listSettings("device:");
-  for (const l of links) if (l.value === deviceId && l.key !== `device:${plantId}`) await deleteSetting(l.key);
+  for (const l of links) if (l.value === deviceId && l.key !== `device:${plantId}`) await unlinkPlant(l.key.slice(7));
   await putSetting(`device:${plantId}`, deviceId);
+  await deleteSetting(`tomb:links:${plantId}`);
 }
 
 /** Deletes the readings of a demo device only (ids starting with DEMO-). Real device data is never deleted. */
@@ -393,4 +398,92 @@ export async function deleteNabtaDatabase(): Promise<void> {
     request.onerror = () => reject(request.error ?? new Error("Could not delete test database"));
     request.onblocked = () => reject(new Error("Database deletion blocked"));
   });
+}
+
+/** Removes a plant's device link and remembers the removal so other phones learn about it. */
+export async function unlinkPlant(plantId: string): Promise<void> {
+  await deleteSetting(`device:${plantId}`);
+  await putSetting(`tomb:links:${plantId}`, Date.now());
+}
+
+// ---------------------------------------------------------------- account sync helpers
+
+async function getAllFrom<T>(store: string): Promise<T[]> {
+  const db = await openNabtaDatabase();
+  try {
+    const tx = db.transaction(store, "readonly");
+    const rows = await requestResult(tx.objectStore(store).getAll()) as T[];
+    await transactionDone(tx);
+    return rows;
+  } finally {
+    db.close();
+  }
+}
+
+export const listCalibrations = () => getAllFrom<Calibration>("calibrations");
+export const listSyncStates = async () => (await getAllFrom<SyncState>("syncState")).map(normalizeSyncState);
+export const listAllReadings = () => getAllFrom<Reading>("readingsV2");
+
+/** Readings of one device and boot with sequence in [from, to]. */
+export async function getReadingRange(deviceId: string, bootId: number, from: number, to: number): Promise<Reading[]> {
+  const db = await openNabtaDatabase();
+  try {
+    const tx = db.transaction("readingsV2", "readonly");
+    const rows = await requestResult(tx.objectStore("readingsV2").getAll(
+      IDBKeyRange.bound([deviceId, bootId, from], [deviceId, bootId, to]))) as Reading[];
+    await transactionDone(tx);
+    return rows;
+  } finally {
+    db.close();
+  }
+}
+
+/** Writes data that came from the account, without conflict checks or change marks. */
+export async function applyRemote(ops: {
+  plants?: Plant[]; deletePlants?: string[];
+  calibrations?: Calibration[]; deleteCalibrations?: string[];
+  links?: { plantId: string; deviceId: string; t: number }[]; deleteLinks?: string[];
+  syncStates?: SyncState[]; readings?: Reading[];
+}): Promise<void> {
+  const db = await openNabtaDatabase();
+  try {
+    const tx = db.transaction(["plants", "calibrations", "settings", "syncState", "readingsV2"], "readwrite");
+    const st = (n: string) => tx.objectStore(n);
+    for (const p of ops.plants ?? []) st("plants").put(p);
+    for (const id of ops.deletePlants ?? []) st("plants").delete(id);
+    for (const c of ops.calibrations ?? []) st("calibrations").put(c);
+    for (const id of ops.deleteCalibrations ?? []) st("calibrations").delete(id);
+    for (const l of ops.links ?? []) st("settings").put({ key: `device:${l.plantId}`, value: l.deviceId, updatedAt: l.t });
+    for (const id of ops.deleteLinks ?? []) st("settings").delete(`device:${id}`);
+    for (const s of ops.syncStates ?? []) st("syncState").put(s);
+    for (const r of ops.readings ?? []) st("readingsV2").put(r);
+    await transactionDone(tx);
+  } finally {
+    db.close();
+  }
+}
+
+/** Empties every store (used when a different account signs in on this phone, or on sign-out). */
+export async function clearAllLocalData(): Promise<void> {
+  const db = await openNabtaDatabase();
+  try {
+    const stores = ["plants", "calibrations", "settings", "syncState", "readingsV2"];
+    const tx = db.transaction(stores, "readwrite");
+    for (const s of stores) tx.objectStore(s).clear();
+    await transactionDone(tx);
+  } finally {
+    db.close();
+  }
+}
+
+export async function getSettingRecord(key: string): Promise<AppSetting | undefined> {
+  const db = await openNabtaDatabase();
+  try {
+    const tx = db.transaction("settings", "readonly");
+    const r = await requestResult(tx.objectStore("settings").get(key)) as AppSetting | undefined;
+    await transactionDone(tx);
+    return r;
+  } finally {
+    db.close();
+  }
 }

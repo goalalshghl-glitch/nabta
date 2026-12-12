@@ -1,0 +1,24 @@
+
+> nabta-pwa@0.6.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 40 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.74 kB │ gzip:   0.44 kB
+dist/assets/ibm-plex-sans-arabic-latin-400-normal-CFZh1unN.woff     17.51 kB
+dist/assets/ibm-plex-sans-arabic-latin-600-normal-Dk5eISD_.woff     18.88 kB
+dist/assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2    19.16 kB
+dist/assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2    20.50 kB
+dist/assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2   42.85 kB
+dist/assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff    44.14 kB
+dist/assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2   44.28 kB
+dist/assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff    44.36 kB
+dist/assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2   45.69 kB
+dist/assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff    46.78 kB
+dist/assets/index-B896fVp0.css                                      12.05 kB │ gzip:   3.44 kB
+dist/assets/index-BE6zrg0x.js                                       69.79 kB │ gzip:  23.27 kB
+dist/assets/firebase-DvDSX-XB.js                                   462.34 kB │ gzip: 108.44 kB
+✓ built in 1.47s

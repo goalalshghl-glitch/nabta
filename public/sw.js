@@ -1,7 +1,7 @@
 // Offline shell. Page loads are network-first, so a new version is picked up
 // on the next online visit; files are served from cache only when offline.
 // Paths are relative so the app also works under a sub-path (e.g. GitHub Pages).
-const CACHE = "nabta-shell-0.5.0";
+const CACHE = "nabta-shell-0.6.0";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
